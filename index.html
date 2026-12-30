@@ -361,7 +361,20 @@
    if (Math.abs(x) > Math.abs(y)) turn(x > 0 ? 'ArrowRight' : 'ArrowLeft')
    else turn(y > 0 ? 'ArrowDown' : 'ArrowUp')
   })
-
+ 
+  document.getElementById('pause').addEventListener('click', togglePause)
+  document.getElementById('theme').addEventListener('click', () => {
+   theme = (theme + 1) % themes.length
+   document.body.style.background = themes[theme].bg
+   document.body.style.color = theme === 3 ? 'black' : 'white'
+   canvas.style.borderColor = themes[theme].snake
+   draw()
+  })
+  document.getElementById('sound').addEventListener('click', (e) => {
+   soundOn = !soundOn
+   e.target.textContent = soundOn ? 'SOUND: ON' : 'SOUND: OFF'
+  })
+  document.getElementById('difficulty').addEventListener('change', start)
   document.getElementById('start').addEventListener('click', start)
   start()
  </script>

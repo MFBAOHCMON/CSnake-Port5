@@ -137,8 +137,12 @@
   }
 
   function placeFood() {
-   food.x = Math.floor(Math.random() * 20) * 20
-   food.y = Math.floor(Math.random() * 20) * 20
+   food = randomSPot()
+   fake = randomSpot()
+   if (Math.random() < 0.25 && !golden) {
+    golden = randomSpot()
+    goldenTime = 60
+   }
   }
 
   function start() {

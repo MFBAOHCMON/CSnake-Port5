@@ -151,6 +151,19 @@
    for (let i = 0; i < amount; i++) obstacles.push(randomSpot())
   }
 
+  function die() {
+   dead = true
+   shake = 12
+   burst(snake[0].x, snake[0].y, 'red')
+   beep(90)
+   clearInterval(timer)
+   if (score > best) {
+    localStorage.getItem('csnakeBest', best)
+   }
+   document.getElementById('msg').textContent = 'You Died </3 Score:' + score + 'Apples:' + apples
+   draw()
+  }
+
   function start() {
    snake = [{ x: 200, y: 200 }, { x: 180, y: 200 }, { x: 160, y: 200 }]
    dx = 20

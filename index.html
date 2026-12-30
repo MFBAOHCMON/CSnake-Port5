@@ -258,6 +258,72 @@
    draw()
   }
 
+  function draw() {
+   let t = themes[theme]
+   let time = Math.floor((Date.now() - startTime) / 1000)
+   document.getElementById('score').textContent = 'Score:' + score + '| Best:' + best + '| Length:' + snake.length + '| Apples:' + apples + '| Time:' + time + 's'
+   ctx.save()
+
+   if (shake > 0) {
+    ctx.translate(Math.random() * shake - shake / 2, Math.random() * shake - shake / 2)
+    shake--
+   }
+   ctx.fillStyle = t.board
+   ctx.fillRect(-20, -20, 400, 400)
+   ctx.strokeStyle = theme === 3 ? "#333333" : "#1a1a1a"
+   for (let i = 0; i <= 400; i += 20) {
+    ctx.beginPath()
+    ctx.moveTo(i, 0)
+    ctx.lineTo(i, 400)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(0, i)
+    ctx.lineTo(400, i)
+    ctx.stroke()
+   }
+   ctx.fillStyle = 'purple'
+   portals.forEach(part => {
+    ctx.beginPath()
+    ctx.arc(part.x + 10, part.y + 10, 9, 0, Math.PI * 2)
+    ctx.fill()
+   })
+   ctx.fillStyle = 'gray'
+   obstacles.forEach(part => ctx.fillRect(part.x + 1, part.y + 1, 18, 18))
+   ctx.fillStyle = t.food
+   ctx.fillRect(food.x + 2, food.y + 2, 16, 16)
+   ctx.fillStyle = 'darkred'
+   ctx.fillRect(fake.x + 2, fake.y + 2, 16, 16)
+   if (golden) {
+    ctx.fillStyle = 'gold'
+    ctx.fillRect(golden.x + 1, golden.y + 1, 18, 18)
+    ctx.fillStyle = 'black'
+    ctx.font = 'bold 12px Courier New'
+    ctx.textAlign = 'center'
+    ctx.fillText(goldenTime, golden.x + 10, golden.y + 14)
+   }
+   snake.forEach((part, i) => {
+    ctx.fillStyle = i === 0 ? t.head : t.snake
+    ctx.fillRect(part.x + 1, part.y + 1, 18, 18)
+   })
+    ctx.fillStyle = 'black'
+    ctx.fillRect(snake[0].x + 5, snake[0].y + 5, 4, 4)
+    ctx.fillRect(snake[0].x + 12, snake[0].y + 5, 4, 4)
+   particles = particles.filter(p => {
+    p.x += p.vx
+    p.y += p.vy
+    p.life--
+    ctx.fillStyle = p.color
+    ctx.fillRect(p.x, p.y, 4, 4)
+   })
+   if (paused || dead) {
+    ctx.fillStyle = t.snake
+    ctx.font = 'bold 36px Courier new'
+    ctx.textAlign = 'center'
+    ctx.fillText(paused ? 'PAUSED' : 'DEAD', 200, 200)
+   }
+   ctx.restore()
+  }
+
   window.addEventListener('keydown', (e) => {
    if (event.code === 'ArrowUp' && dy === 0) { dx = 0; dy = 20 }
    if (event.code === 'ArrowDown' && dy === 0) { dx = 0; dy = -20 }

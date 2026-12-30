@@ -2,6 +2,8 @@
 
 A cursed snake game for my Port Series
 
+<img width="378" height="437" alt="Screenshot 2026-12-30 150525" src="https://github.com/user-attachments/assets/17c4e871-d89e-4345-a64a-ad42b406cdf0" />
+
 ## How to play
 
 - Press start

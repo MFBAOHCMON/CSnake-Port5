@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>CSnake</title>
+</head>
+<style>
+ body {
+  margin: 0;
+  padding: 20px;
+  background: #222222;
+  color: white;
+  font-family: 'Courier New', Courier, monospace;
+  text-align: center;
+ }
+
+ canvas {
+  background: black;
+  border: 4px solid lime;
+ }
+
+ button {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  background: lime;
+  border: 3px solid black;
+  padding: 10px 22px;
+  cursor: pointer;
+ }
+
+ #link {
+  color: lime;
+  font-size: 20px;
+  font-weight: 500;
+ }
+
+ .credit {
+  margin-top: 14px;
+  color: #888;
+ }
+</style>
+
+<body>
+ <h1> CURSED SNAKE PORT - CSNAKE</h1>
+ <a id="link" href="port.html">+-----+ Port Series +-----+</a>
+ <p> Arrow Keys/ WASD/ Swipe - Inverted Controls</p>
+ <p id="score">Score: 0</p>
+
+ <p>
+  <select id="difficulty">
+   <option value="170"> EASY? </option>
+   <option value="140" selected> CURSED </option>
+   <option value="100"> HELL </option>
+   <option value="70"> IMPOSSIBLE </option>
+  </select>
+ </p>
+
+ <canvas id="game" width="400" height="400"></canvas>
+ <br><br>
+
+ <button id="start">START</button>
+ <button id="pause">PAUSE</button>
+ <button id="theme">THEME</button>
+ <button id="sound">SOUND: ON</button>
+
+ <p id="msg"></p>
+ <div id="credit"> Made By MFBAOHCMON :3</div>
+
+ <script>
+  const canvas = document.getElementById('game')
+  const ctx = canvas.getContext('2d')
+  let snake = []
+  let fake = { x: 0, y: 0 }
+  let food = { x: 200, y: 200 }
+  let golden = null
+  let goldenTime = 0
+  let obstacle = []
+  let particles = []
+  let portals = []
+  let apples = 0
+  let speed = 140
+  let paused = false
+  let dead = false
+  let flipped = true
+  let curseTimer = 150
+  let shake = 0s
+  let startTime = Date.now()
+  let soundOn = true
+  let audio = null
+  let theme = 0
+  let themes = [
+   { bg: "#222222", board: "black", snake: "lime", head: "white", food: "red" },
+   { bg: "#1a0033", board: "#0d001a", snake: "#ff00ff", head: "cyan", food: "yellow" },
+   { bg: "#331a00", board: "#1a0d00", snake: "orange", head: "white", food: "cyan" },
+   { bg: "#e8e8e8", board: "white", snake: "black", head: "red", food: "blue" }
+  ]
+  let best = localStorage.getItem('csnakeBest') || 0
+  let dx = 20
+  let dy = 0
+  let nextDx = 20
+  let nextDy = 0
+  let score = 0
+  let timer = null
+
+  function beep(freq) {
+   if (!soundOn) return
+   if (!audio) audio = new AudioContext()
+   let osc = audio.createOscillator()
+   let gain = audio.createGain()
+   osc.freqeuncy.value = freq
+   gain.gain.value = 0.05
+   osc.connect(gain)
+   gain.connect(audio.destination)
+   osc.start()
+   osc.stop(audio.currentTime + 0.12)
+  }
+
+  function burst(x, y, color) {
+   for (let i = 0; i < 18; i++) {
+    particles.push({ x: x + 10, y: y + 10, vx: Math.random() * 6 - 3, vy: Math.random() * 6 - 3, life: 20, color: color })
+   }
+  }
+
+  function randomSpot() {
+   let spot
+   do {
+    spot = { x: Math.floor(Math.random() * 20) * 20, y: Math.floor(Math.random() * 20) * 20 }
+   } while (
+    snake.some(part => part.x === spot.x && part.y === spot.y) ||
+    obstacles.some(part => part.x === spot.x && part.y === spot.y) ||
+    portals.some(part => part.x === spot.x && part.y === spot.y)
+   )
+   return spot
+  }
+
+  function placeFood() {
+   food.x = Math.floor(Math.random() * 20) * 20
+   food.y = Math.floor(Math.random() * 20) * 20
+  }
+
+  function start() {
+   snake = [{ x: 200, y: 200 }, { x: 180, y: 200 }, { x: 160, y: 200 }]
+   dx = 20
+   dy = 0
+   score = 0
+   placeFood()
+   document.getElementById('msg').textContent = ''
+   clearInterval(timer)
+   timer = setInterval(loop, 140)
+  }
+
+  function loop() {
+   if (Math.random() < 0.02) placeFood()
+
+   const head = { x: snake[0].x + dx, y: snake[0].y + dy }
+
+   if (head.x < 0 || head.x >= 400 || head.y < 0 || head.y >= 400) {
+    document.getElementById('msg').textContent = 'You Died</3 Score:' + score
+    clearInterval(timer)
+    return
+   }
+   snake.unshift(head)
+
+   if (head.x === food.x && head.y === food.y) {
+    score -= 10
+    placeFood()
+   } else {
+    snake.pop()
+   }
+
+   document.getElementById('score').textContent = 'Score: ' + score
+
+   ctx.fillStyle = 'black'
+   ctx.fillRect(0, 0, 400, 400)
+   ctx.fillStyle = 'red'
+   ctx.fillRect(food.x, food.y, 20, 20)
+   ctx.fillStyle = 'lime'
+
+   snake.forEach(part => {
+    ctx.fillRect(part.x + 1, part.y + 1, 18, 18)
+   })
+  }
+
+  window.addEventListener('keydown', (e) => {
+   if (event.code === 'ArrowUp' && dy === 0) { dx = 0; dy = 20 }
+   if (event.code === 'ArrowDown' && dy === 0) { dx = 0; dy = -20 }
+   if (event.code === 'ArrowLeft' && dx === 0) { dx = 20; dy = 0 }
+   if (event.code === 'ArrowRight' && dx === 0) { dx = -20; dy = 0 }
+  })
+
+  document.getElementById('start').addEventListener('click', start)
+  start()
+ </script>
+</body>
+
+</html>

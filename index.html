@@ -145,6 +145,12 @@
    }
   }
 
+  function placeObstacles() {
+   obstacles = []
+   let amount = Math.min(Math.floor(apples / 3) * 3, 24)
+   for (let i = 0; i < amount; i++) obstacles.push(randomSpot())
+  }
+
   function start() {
    snake = [{ x: 200, y: 200 }, { x: 180, y: 200 }, { x: 160, y: 200 }]
    dx = 20

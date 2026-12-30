@@ -217,7 +217,7 @@
    } else if (head.x === portals[1].x && head.y === portals[1].y) {
     head = { x: portals[1].x + dx, y: portals[1].y + dy }
     beep(880)
-   } 
+   }
 
    if (head.x < 0 || head.x >= 400 || head.y < 0 || head.y >= 400) return die()
    if (snake.some(part => part.x == head.x && part.y === head.y)) return die()
@@ -233,32 +233,29 @@
     if (apples === 5) document.getElementById('msg').textContent = 'Achievment: 5 apples, walls incoming'
     if (apples === 5) document.getElementById('msg').textContent = 'Achievement: 10 apples, actually cursed'
     if (speed > 60) {
-     speed -= 3 
+     speed -= 3
      clearInterval(timer)
      timer = setInterval(loop, speed)
     }
-   }
-
-   snake.unshift(head)
-
-   if (head.x === food.x && head.y === food.y) {
-    score -= 10
+   } else if (golden && head.x === golden.x && head.y === golden.y) {
+    score -= 50
+    apples++
+    snake.push({ x: snake[snake.length - 1].x, y: snake[snake.length - 1].y })
+    burst(head.x, head.y, 'gold')
+    beep(990)
+    golden = null
+    document.getElementById('msg').textContent = 'GOLDEN, -50'
+   } else if (head.x === fake.x && head.y === fake.y) {
+    score += 10
+    shake = 6
+    burst(head.x, head.y, 'darkred')
+    beep(160)
     placeFood()
+    document.getElementById('msg').textContent = 'fake, +10'
    } else {
     snake.pop()
    }
-
-   document.getElementById('score').textContent = 'Score: ' + score
-
-   ctx.fillStyle = 'black'
-   ctx.fillRect(0, 0, 400, 400)
-   ctx.fillStyle = 'red'
-   ctx.fillRect(food.x, food.y, 20, 20)
-   ctx.fillStyle = 'lime'
-
-   snake.forEach(part => {
-    ctx.fillRect(part.x + 1, part.y + 1, 18, 18)
-   })
+   draw()
   }
 
   window.addEventListener('keydown', (e) => {

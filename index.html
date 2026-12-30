@@ -324,11 +324,42 @@
    ctx.restore()
   }
 
+  function turn(key) {
+   let up = flipped ? 20 : -20
+   let down = flipped ? -20 : 20
+   let left = flipped ? 20 : -20
+   let right = flipped ? -20 : 20
+   if ((key === 'ArrowUp' || key === 'KeyW') && dy === 0) { nextDx = 0; nextDy = up }
+   if ((key === 'ArrowDown' || key === 'KeyS') && dy === 0) { nextDx = 0; nextDy = down }
+   if ((key === 'ArrowLeft' || key === 'KeyA') && dx === 0) { nextDx = left; nextDy = 0 }
+   if ((key === 'ArrowRight' || key === 'KeyD') && dx === 0) { nextDx = right; nextDy = 0 }
+  }
+
+  function togglePause() {
+   if (dead) return
+   paused = !paused
+   document.getElementById('pause').textContent = paused ? 'RESUME' : 'PAUSE'
+   draw()
+  }
+
   window.addEventListener('keydown', (e) => {
-   if (event.code === 'ArrowUp' && dy === 0) { dx = 0; dy = 20 }
-   if (event.code === 'ArrowDown' && dy === 0) { dx = 0; dy = -20 }
-   if (event.code === 'ArrowLeft' && dx === 0) { dx = 20; dy = 0 }
-   if (event.code === 'ArrowRight' && dx === 0) { dx = -20; dy = 0 }
+   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault()
+   if (e.code === 'Space') togglePause()
+   if (e.code === 'Enter' && dead) start()
+   turn(e.code)
+  })
+
+  let touchX
+  let touchY
+  canvas.addEventListener('touchstart', (e) => {
+   touchX = e.touches[0].clientX
+   touchY = e.touches[0].clientY
+  })
+  canvas.addEventListener('touchend', (e) => {
+   let x = e.changedTouches[0].clientX - touchX
+   let y = e.changedTouches[0].clientY - touchY
+   if (Math.abs(x) > Math.abs(y)) turn(x > 0 ? 'ArrowRight' : 'ArrowLeft')
+   else turn(y > 0 ? 'ArrowDown' : 'ArrowUp')
   })
 
   document.getElementById('start').addEventListener('click', start)
